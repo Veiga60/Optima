@@ -10,7 +10,7 @@ export default function Board() {
     const [draggingId, setDraggingId] = useState(null);
     const svgRef = useRef(null);
 
-    const [activeTool, setActiveTool] = useState();
+    const [activeTool, setActiveTool] = useState('move');
 
     const tools = [
         {
@@ -79,7 +79,7 @@ export default function Board() {
                         tools.map(tool => {
                             const Icon = tool.icon;
                             return (
-                                <div className="toolDiv" onClick={() => setActiveTool(tool.id)}>
+                                <div key={tool.id} className="toolDiv" onClick={() => setActiveTool(tool.id)}>
                                     <Icon className="toolIcon" size={50} />
                                 </div>
                             )
