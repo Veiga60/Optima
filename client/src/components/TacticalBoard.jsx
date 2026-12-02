@@ -6,8 +6,8 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
             <svg
                 ref={svgRef}
                 viewBox="0 0 1000 500"
-                onMouseMove={handleMouseMove}
-                onMouseUp={handleMouseUp}
+                onPointerMove={handleMouseMove}
+                onPointerUp={handleMouseUp}
             >
                 <rect
                     /*Rectangulo pista*/
@@ -147,7 +147,7 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                     <g
                         key={player.id}
                         transform={`translate(${player.x}, ${player.y})`}
-                        onMouseDown={(e) => { e.stopPropagation(); handleMouseDown(player.id) }}
+                        onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(player.id) }}
                         style={{ cursor: 'grab' }}
                     >
                         <circle r={18} fill={player.color} stroke="#ffffff" strokeWidth={2} />

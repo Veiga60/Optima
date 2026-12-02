@@ -5,6 +5,7 @@ svg {
     align-items: center;
     justify-content: center;
     width: 90%;
+    touch-action: none;
 }
 
 #leftGoal {
