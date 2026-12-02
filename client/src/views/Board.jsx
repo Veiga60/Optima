@@ -1,19 +1,25 @@
 import { useRef, useState } from "react";
 import TacticalBoard from "../components/TacticalBoard";
+import { IoHandRightSharp } from "react-icons/io5";
+import { IoTrash } from "react-icons/io5";
 import '../style/Board.css'
 
 export default function Board() {
 
-    const initialPlayers = [
-        { id: '1', number: '10', color: '#1e293b', textColor: '#ffffff', x: 450, y: 250 },
-        { id: '2', number: '7', color: '#1e293b', textColor: '#ffffff', x: 400, y: 180 },
-        { id: '3', number: '4', color: '#dc2626', textColor: '#ffffff', x: 300, y: 220 },
-        { id: '4', number: '1', color: '#f59e0b', textColor: '#000000', x: 120, y: 250 }, // Portero
-    ];
-
     const [players, setPlayers] = useState([]);
     const [draggingId, setDraggingId] = useState(null);
     const svgRef = useRef(null);
+
+    const [activeTool, setActiveTool] = useState();
+
+    const tools = [
+        {
+            id: 'move', icon: IoHandRightSharp
+        },
+        {
+            id: 'delete', icon: IoTrash
+        }
+    ]
 
     const getSVGCoords = (e) => {
         const svg = svgRef.current;
@@ -25,7 +31,11 @@ export default function Board() {
     };
 
     const handleMouseDown = (id) => {
-        setDraggingId(id);
+        if (activeTool == 'move') {
+            setDraggingId(id);
+        } else if (activeTool == 'delete') {
+            setPlayers(prev => prev.filter(player => player.id !== id))
+        }
     }
 
     const handleMouseMove = (e) => {
@@ -65,6 +75,16 @@ export default function Board() {
             </div>
             <div id="toolBarDiv">
                 <div id="toolbar">
+                    {
+                        tools.map(tool => {
+                            const Icon = tool.icon;
+                            return (
+                                <div className="toolDiv" onClick={() => setActiveTool(tool.id)}>
+                                    <Icon className="toolIcon" size={50} />
+                                </div>
+                            )
+                        })
+                    }
                     <button id="local" onClick={spawnPlayerLocal}>LOCAL</button>
                     <button id="visitante" onClick={spawnPlayerVisiting}>VISITANTE</button>
                 </div>
