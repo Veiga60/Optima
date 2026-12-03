@@ -1,6 +1,6 @@
 import '../style/TacticalBoard.css'
 
-export default function TacticalBoard({ svgRef, players, handleMouseDown, handleMouseMove, handleMouseUp }) {
+export default function TacticalBoard({ svgRef, players, handleMouseDown, handleBoardPointerDown, handleMouseMove, handleMouseUp, arrows, currentArrow }) {
     return (
         <>
             <svg
@@ -8,7 +8,13 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                 viewBox="0 0 1000 500"
                 onPointerMove={handleMouseMove}
                 onPointerUp={handleMouseUp}
+                onPointerDown={handleBoardPointerDown}
             >
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#1e293b" />
+                    </marker>
+                </defs>
                 <rect
                     /*Rectangulo pista*/
                     x={2}
@@ -143,6 +149,34 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                     d="M 891 215 A 35 35 0 0 0 891 285 Z"
                     fill="#fc4949"
                 />
+                {arrows.map(arrow => (
+                    <line
+                        key={arrow.id}
+                        x1={arrow.x1}
+                        y1={arrow.y1}
+                        x2={arrow.x2}
+                        y2={arrow.y2}
+                        stroke="#1e293b"
+                        strokeWidth={3}
+                        strokeDasharray={'8,6'}
+                        markerEnd="url(#arrowhead)"
+                        onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(arrow.id) }}
+                    />
+                ))}
+
+                {currentArrow && (
+                    <line
+                        x1={currentArrow.x1}
+                        y1={currentArrow.y1}
+                        x2={currentArrow.x2}
+                        y2={currentArrow.y2}
+                        stroke="#1e293b"
+                        strokeWidth={3}
+                        strokeDasharray={'8,6'}
+                        markerEnd="url(#arrowhead)"
+                        opacity={0.6}
+                    />
+                )}
                 {players && players.map(player => (
                     <g
                         key={player.id}
