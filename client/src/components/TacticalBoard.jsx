@@ -1,6 +1,23 @@
 import '../style/TacticalBoard.css'
 
 export default function TacticalBoard({ svgRef, players, handleMouseDown, handleBoardPointerDown, handleMouseMove, handleMouseUp, arrows, currentArrow }) {
+
+    const pointsToPath = (points) => {
+        if (!points || points.length === 0) return '';
+        if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+
+        let d = `M ${points[0].x} ${points[0].y}`;
+        for (let i = 1; i < points.length - 1; i++) {
+            const midX = (points[i].x + points[i + 1].x) / 2;
+            const midY = (points[i].y + points[i + 1].y) / 2;
+            d += ` Q ${points[i].x} ${points[i].y}, ${midX} ${midY}`;
+        }
+
+        const last = points[points.length - 1];
+        d += ` L ${last.x} ${last.y}`;
+        return d;
+    };
+
     return (
         <>
             <svg
@@ -150,31 +167,57 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                     fill="#fc4949"
                 />
                 {arrows.map(arrow => (
-                    <line
-                        key={arrow.id}
-                        x1={arrow.x1}
-                        y1={arrow.y1}
-                        x2={arrow.x2}
-                        y2={arrow.y2}
-                        stroke="#1e293b"
-                        strokeWidth={3}
-                        strokeDasharray={arrow.type === 'skate' ? 'none' : '8,6'}
-                        markerEnd="url(#arrowhead)"
-                        onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(arrow.id) }}
-                    />
+                    (arrow?.type === 'pass') ? (
+                        <line
+                            key={arrow?.id}
+                            x1={arrow?.x1}
+                            y1={arrow?.y1}
+                            x2={arrow?.x2}
+                            y2={arrow?.y2}
+                            stroke="#1e293b"
+                            strokeWidth={3}
+                            strokeDasharray={arrow?.type === 'skate' ? 'none' : '8,6'}
+                            markerEnd="url(#arrowhead)"
+                            onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(arrow.id) }}
+                        />
+                    ) : (
+                        <path
+                            key={arrow.id}
+                            d={pointsToPath(arrow.points)}
+                            fill="none"
+                            stroke="#1e293b"
+                            strokeWidth={3}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeDasharray="none"
+                            markerEnd="url(#arrowhead)"
+                        />
+                    )
                 ))}
 
-                {currentArrow && (
+                {currentArrow && currentArrow.type === 'pass' ? (
                     <line
-                        x1={currentArrow.x1}
-                        y1={currentArrow.y1}
-                        x2={currentArrow.x2}
-                        y2={currentArrow.y2}
+                        x1={currentArrow?.x1}
+                        y1={currentArrow?.y1}
+                        x2={currentArrow?.x2}
+                        y2={currentArrow?.y2}
                         stroke="#1e293b"
                         strokeWidth={3}
-                        strokeDasharray={currentArrow.type === 'skate' ? 'none' : '8,6'}
+                        strokeDasharray={currentArrow?.type === 'skate' ? 'none' : '8,6'}
                         markerEnd="url(#arrowhead)"
                         opacity={0.6}
+                    />
+                ) : (
+                    <path
+                        key={currentArrow?.id}
+                        d={pointsToPath(currentArrow?.points)}
+                        fill="none"
+                        stroke="#1e293b"
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeDasharray="none"
+                        markerEnd="url(#arrowhead)"
                     />
                 )}
                 {players && players.map(player => (

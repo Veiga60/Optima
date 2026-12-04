@@ -46,10 +46,7 @@ export default function Board() {
             setCurrentArrow({
                 id: Date.now(),
                 type: 'skate',
-                x1: coords.x,
-                y1: coords.y,
-                x2: coords.x,
-                y2: coords.y
+                points: [{ x: coords.x, y: coords.y }]
             })
         }
     }
@@ -81,7 +78,19 @@ export default function Board() {
             setPlayers(prev => prev.map(p => p.id === draggingId ? { ...p, x: coords.x, y: coords.y } : p
             ));
         } else if (activeTool == 'draw' && currentArrow) {
-            setCurrentArrow(prev => ({ ...prev, x2: coords.x, y2: coords.y }));
+            if (currentArrow.type === 'pass') {
+                setCurrentArrow(prev => ({ ...prev, x2: coords.x, y2: coords.y }));
+            } else {
+                const lastPoint = currentArrow.points[currentArrow.points.length - 1];
+                const distance = Math.hypot(coords.x - lastPoint.x, coords.y - lastPoint.y);
+
+                if (distance > 10) {
+                    setCurrentArrow(prev => ({
+                        ...prev,
+                        points: [...prev.points, { x: coords.x, y: coords.y }]
+                    }));
+                }
+            }
         } else if (activeTool == 'delete' && isErasing) {
             eraseAt(coords);
         }
