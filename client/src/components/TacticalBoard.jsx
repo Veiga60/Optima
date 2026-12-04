@@ -158,7 +158,7 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                         y2={arrow.y2}
                         stroke="#1e293b"
                         strokeWidth={3}
-                        strokeDasharray={'8,6'}
+                        strokeDasharray={arrow.type === 'skate' ? 'none' : '8,6'}
                         markerEnd="url(#arrowhead)"
                         onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(arrow.id) }}
                     />
@@ -172,7 +172,7 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                         y2={currentArrow.y2}
                         stroke="#1e293b"
                         strokeWidth={3}
-                        strokeDasharray={'8,6'}
+                        strokeDasharray={currentArrow.type === 'skate' ? 'none' : '8,6'}
                         markerEnd="url(#arrowhead)"
                         opacity={0.6}
                     />
@@ -181,7 +181,7 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                     <g
                         key={player.id}
                         transform={`translate(${player.x}, ${player.y})`}
-                        onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(player.id) }}
+                        onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(player.id, e); }}
                         style={{ cursor: 'grab' }}
                     >
                         <circle r={18} fill={player.color} stroke="#ffffff" strokeWidth={2} />

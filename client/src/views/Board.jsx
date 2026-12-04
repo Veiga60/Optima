@@ -11,6 +11,8 @@ export default function Board() {
     const [arrows, setArrows] = useState([]);
     const [currentArrow, setCurrentArrow] = useState();
     const [draggingId, setDraggingId] = useState(null);
+    const [isErasing, setIsErasing] = useState(false);
+
     const svgRef = useRef(null);
 
     const [activeTool, setActiveTool] = useState('move');
@@ -36,21 +38,34 @@ export default function Board() {
         return pt.matrixTransform(svg.getScreenCTM().inverse());
     };
 
-    const handleMouseDown = (id) => {
+    const handleMouseDown = (id, e) => {
         if (activeTool == 'move') {
             setDraggingId(id);
-        } else if (activeTool == 'delete') {
-            setPlayers(prev => prev.filter(player => player.id !== id))
-            setArrows(prev => prev.filter(arrow => arrow.id !== id))
+        } else if (activeTool == 'draw') {
+            const coords = getSVGCoords(e);
+            setCurrentArrow({
+                id: Date.now(),
+                type: 'skate',
+                x1: coords.x,
+                y1: coords.y,
+                x2: coords.x,
+                y2: coords.y
+            })
         }
     }
 
     const handleBoardPointerDown = (e) => {
+        if (activeTool === 'delete') {
+            setIsErasing(true);
+            return;
+        }
+
         if (activeTool !== 'draw') return;
 
         const coords = getSVGCoords(e);
         setCurrentArrow({
             id: Date.now(),
+            type: 'pass',
             x1: coords.x,
             y1: coords.y,
             x2: coords.x,
@@ -59,7 +74,7 @@ export default function Board() {
     }
 
     const handleMouseMove = (e) => {
-        if (!draggingId && !currentArrow) return;
+        if (!draggingId && !currentArrow && !isErasing) return;
 
         const coords = getSVGCoords(e);
         if (activeTool === 'move') {
@@ -67,12 +82,14 @@ export default function Board() {
             ));
         } else if (activeTool == 'draw' && currentArrow) {
             setCurrentArrow(prev => ({ ...prev, x2: coords.x, y2: coords.y }));
-            return;
+        } else if (activeTool == 'delete' && isErasing) {
+            eraseAt(coords);
         }
     }
 
     const handleMouseUp = () => {
         setDraggingId(null);
+        setIsErasing(false);
         if (currentArrow) {
             setArrows(prev => [...prev, currentArrow]);
             setCurrentArrow(null);
@@ -90,6 +107,21 @@ export default function Board() {
         players.map(player => { if (player.id > maxId) maxId = player.id });
         setPlayers(prev => prev.concat({ id: maxId + 1, number: '60', color: '#dc2626', textColor: '#ffffff', x: 500, y: 275 }))
     }
+
+    const distanceToSegment = (px, py, x1, y1, x2, y2) => {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    };
+
+    const eraseAt = (coords) => {
+        setPlayers(prev => prev.filter(p => Math.hypot(p.x - coords.x, p.y - coords.y) > 25));
+        setArrows(prev => prev.filter(a => distanceToSegment(coords.x, coords.y, a.x1, a.y1, a.x2, a.y2) > 15));
+    };
 
     return (
         <div id="mainDiv">
