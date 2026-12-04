@@ -45,7 +45,7 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                 />
                 <rect
                     /*Linea roja central*/
-                    x={497.5}
+                    x={494.5}
                     y={2}
                     fill='#fc4949'
                     width={5}
@@ -53,7 +53,7 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                 />
                 <circle
                     /*Circulo central*/
-                    cx={500}
+                    cx={497}
                     cy={250}
                     r={90}
                     fillOpacity={0}
@@ -94,7 +94,7 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                 />
                 <circle
                     /*Faceoff 3*/
-                    cx={775}
+                    cx={750}
                     cy={380}
                     r={60}
                     fillOpacity={0}
@@ -103,14 +103,14 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                 />
                 <circle
                     /*Punto Faceoff 3*/
-                    cx={775}
+                    cx={750}
                     cy={380}
                     r={3}
                     fill='#fc4949'
                 />
                 <circle
                     /*Faceoff 4*/
-                    cx={775}
+                    cx={750}
                     cy={100}
                     r={60}
                     fillOpacity={0}
@@ -119,7 +119,7 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                 />
                 <circle
                     /*Punto Faceoff 4*/
-                    cx={775}
+                    cx={750}
                     cy={100}
                     r={3}
                     fill='#fc4949'
