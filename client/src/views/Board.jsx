@@ -207,7 +207,7 @@ export default function Board() {
                                     aria-pressed={isActive}
                                     title={tool.label}
                                 >
-                                    <Icon className="toolIcon" size="1em" />
+                                    <Icon id={tool.id === 'delete' ? `trashCan${isActive ? ' active' : ''}` : ''} className={`toolIcon${isActive ? ' active' : ''}`} size="1em" />
                                 </button>
                             )
                         })
