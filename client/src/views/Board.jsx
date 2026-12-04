@@ -72,7 +72,6 @@ export default function Board() {
                 points: [{ x: coords.x, y: coords.y }]
             })
         } else if (activeTool === 'delete') {
-            // Tocar directamente un jugador o una flecha también borra
             setIsErasing(true);
             eraseAt(getSVGCoords(e));
         }
@@ -85,7 +84,7 @@ export default function Board() {
             eraseAt(coords);
             return;
         } else if (activeTool === 'add') {
-            if (coords.x < 500) {
+            if (coords.x < 492) {
                 spawnPlayerLocal(coords);
             } else {
                 spawnPlayerVisiting(coords);

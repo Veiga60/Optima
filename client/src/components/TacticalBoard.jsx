@@ -51,7 +51,7 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                 />
                 <rect
                     /*Linea roja central*/
-                    x={494.5}
+                    x={490}
                     y={2}
                     fill='#fc4949'
                     width={5}
@@ -59,7 +59,7 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                 />
                 <circle
                     /*Circulo central*/
-                    cx={497}
+                    cx={493}
                     cy={250}
                     r={90}
                     fillOpacity={0}
