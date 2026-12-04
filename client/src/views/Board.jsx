@@ -141,7 +141,7 @@ export default function Board() {
     const spawnPlayer = (coords, color) => {
         setPlayers(prev => {
             const maxId = prev.reduce((m, p) => Math.max(m, p.id), 0);
-            return prev.concat({ id: maxId + 1, number: '60', color, textColor: '#ffffff', x: coords.x, y: coords.y });
+            return prev.concat({ id: maxId + 1, number: maxId + 1, color, textColor: '#ffffff', x: coords.x, y: coords.y });
         });
     }
 
