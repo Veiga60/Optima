@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import TacticalBoard from "../components/TacticalBoard";
 import { IoHandRightSharp } from "react-icons/io5";
 import { IoTrash } from "react-icons/io5";
@@ -7,6 +7,13 @@ import { FiPlusCircle } from "react-icons/fi";
 
 import '../style/Board.css'
 
+const tools = [
+    { id: 'add', icon: FiPlusCircle, label: 'Añadir jugador' },
+    { id: 'move', icon: IoHandRightSharp, label: 'Mover' },
+    { id: 'draw', icon: FaPencil, label: 'Dibujar' },
+    { id: 'delete', icon: IoTrash, label: 'Borrar' }
+];
+
 export default function Board() {
 
     const [players, setPlayers] = useState([]);
@@ -14,29 +21,40 @@ export default function Board() {
     const [currentArrow, setCurrentArrow] = useState();
     const [draggingId, setDraggingId] = useState(null);
     const [isErasing, setIsErasing] = useState(false);
+    const [activeTool, setActiveTool] = useState('move');
+
+    // Factor por el que se agrandan jugadores y trazos cuando la pista se ve pequeña
+    const [uiScale, setUiScale] = useState(1);
 
     const svgRef = useRef(null);
 
-    const [activeTool, setActiveTool] = useState('move');
+    // Recalcula uiScale cada vez que cambia el tamaño real de la pista en pantalla
+    useEffect(() => {
+        const svg = svgRef.current;
+        if (!svg) return;
 
-    const tools = [
-        {
-            id: 'add', icon: FiPlusCircle
-        },
-        {
-            id: 'move', icon: IoHandRightSharp
-        },
-        {
-            id: 'draw', icon: FaPencil
-        },
-        {
-            id: 'delete', icon: IoTrash
-        }
-    ]
+        const update = () => {
+            const ctm = svg.getScreenCTM();
+            if (!ctm || !ctm.a) return;
+            const pxPerUnit = ctm.a;
+            // 0.78 => un jugador (radio 18) mide al menos ~14px de radio en pantalla
+            const next = Math.min(2.2, Math.max(1, 0.78 / pxPerUnit));
+            setUiScale(prev => (Math.abs(prev - next) > 0.02 ? next : prev));
+        };
+
+        update();
+        const observer = new ResizeObserver(update);
+        observer.observe(svg);
+        window.addEventListener('orientationchange', update);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('orientationchange', update);
+        };
+    }, []);
 
     const getSVGCoords = (e) => {
         const svg = svgRef.current;
-        if (!svg) return { x: 0, y: 0 };
+        if (!svg || !e) return { x: 0, y: 0 };
         const pt = svg.createSVGPoint();
         pt.x = e.clientX;
         pt.y = e.clientY;
@@ -44,15 +62,19 @@ export default function Board() {
     };
 
     const handleMouseDown = (id, e) => {
-        if (activeTool == 'move') {
+        if (activeTool === 'move') {
             setDraggingId(id);
-        } else if (activeTool == 'draw') {
+        } else if (activeTool === 'draw') {
             const coords = getSVGCoords(e);
             setCurrentArrow({
                 id: Date.now(),
                 type: 'skate',
                 points: [{ x: coords.x, y: coords.y }]
             })
+        } else if (activeTool === 'delete') {
+            // Tocar directamente un jugador o una flecha también borra
+            setIsErasing(true);
+            eraseAt(getSVGCoords(e));
         }
     }
 
@@ -60,8 +82,9 @@ export default function Board() {
         const coords = getSVGCoords(e);
         if (activeTool === 'delete') {
             setIsErasing(true);
+            eraseAt(coords);
             return;
-        } else if (activeTool == 'add') {
+        } else if (activeTool === 'add') {
             if (coords.x < 500) {
                 spawnPlayerLocal(coords);
             } else {
@@ -88,21 +111,21 @@ export default function Board() {
         if (activeTool === 'move') {
             setPlayers(prev => prev.map(p => p.id === draggingId ? { ...p, x: coords.x, y: coords.y } : p
             ));
-        } else if (activeTool == 'draw' && currentArrow) {
+        } else if (activeTool === 'draw' && currentArrow) {
             if (currentArrow.type === 'pass') {
                 setCurrentArrow(prev => ({ ...prev, x2: coords.x, y2: coords.y }));
             } else {
                 const lastPoint = currentArrow.points[currentArrow.points.length - 1];
                 const distance = Math.hypot(coords.x - lastPoint.x, coords.y - lastPoint.y);
 
-                if (distance > 10) {
+                if (distance > 10 * uiScale) {
                     setCurrentArrow(prev => ({
                         ...prev,
                         points: [...prev.points, { x: coords.x, y: coords.y }]
                     }));
                 }
             }
-        } else if (activeTool == 'delete' && isErasing) {
+        } else if (activeTool === 'delete' && isErasing) {
             eraseAt(coords);
         }
     }
@@ -116,17 +139,15 @@ export default function Board() {
         }
     };
 
-    const spawnPlayerLocal = (coords) => {
-        let maxId = 0;
-        players.map(player => { if (player.id > maxId) maxId = player.id });
-        setPlayers(prev => prev.concat({ id: maxId + 1, number: '60', color: '#000000', textColor: '#ffffff', x: coords.x, y: coords.y }))
+    const spawnPlayer = (coords, color) => {
+        setPlayers(prev => {
+            const maxId = prev.reduce((m, p) => Math.max(m, p.id), 0);
+            return prev.concat({ id: maxId + 1, number: '60', color, textColor: '#ffffff', x: coords.x, y: coords.y });
+        });
     }
 
-    const spawnPlayerVisiting = (coords) => {
-        let maxId = 0;
-        players.map(player => { if (player.id > maxId) maxId = player.id });
-        setPlayers(prev => prev.concat({ id: maxId + 1, number: '60', color: '#dc2626', textColor: '#ffffff', x: coords.x, y: coords.y }))
-    }
+    const spawnPlayerLocal = (coords) => spawnPlayer(coords, '#000000');
+    const spawnPlayerVisiting = (coords) => spawnPlayer(coords, '#dc2626');
 
     const distanceToSegment = (px, py, x1, y1, x2, y2) => {
         const dx = x2 - x1;
@@ -138,9 +159,22 @@ export default function Board() {
         return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
     };
 
+    // Las flechas de tipo 'skate' son polilíneas (points), las de 'pass' son una línea (x1..y2)
+    const arrowHit = (a, x, y, radius) => {
+        if (a.type === 'pass') {
+            return distanceToSegment(x, y, a.x1, a.y1, a.x2, a.y2) <= radius;
+        }
+        const pts = a.points || [];
+        if (pts.length === 1) return Math.hypot(x - pts[0].x, y - pts[0].y) <= radius;
+        for (let i = 0; i < pts.length - 1; i++) {
+            if (distanceToSegment(x, y, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y) <= radius) return true;
+        }
+        return false;
+    };
+
     const eraseAt = (coords) => {
-        setPlayers(prev => prev.filter(p => Math.hypot(p.x - coords.x, p.y - coords.y) > 25));
-        setArrows(prev => prev.filter(a => distanceToSegment(coords.x, coords.y, a.x1, a.y1, a.x2, a.y2) > 15));
+        setPlayers(prev => prev.filter(p => Math.hypot(p.x - coords.x, p.y - coords.y) > 25 * uiScale));
+        setArrows(prev => prev.filter(a => !arrowHit(a, coords.x, coords.y, 15 * uiScale)));
     };
 
     return (
@@ -155,22 +189,30 @@ export default function Board() {
                     handleMouseUp={handleMouseUp}
                     arrows={arrows}
                     currentArrow={currentArrow}
+                    uiScale={uiScale}
                 />
             </div>
             <div id="toolBarDiv">
-                <div id="toolbar">
+                <div id="toolbar" role="toolbar" aria-label="Herramientas">
                     {
                         tools.map(tool => {
                             const Icon = tool.icon;
+                            const isActive = activeTool === tool.id;
                             return (
-                                <div key={tool.id} className="toolDiv" onClick={() => setActiveTool(tool.id)}>
-                                    <Icon className="toolIcon" size={50} />
-                                </div>
+                                <button
+                                    key={tool.id}
+                                    type="button"
+                                    className={`toolDiv${isActive ? ' active' : ''}`}
+                                    onClick={() => setActiveTool(tool.id)}
+                                    aria-label={tool.label}
+                                    aria-pressed={isActive}
+                                    title={tool.label}
+                                >
+                                    <Icon className="toolIcon" size="1em" />
+                                </button>
                             )
                         })
                     }
-                    {/* <button id="local" onClick={spawnPlayerLocal}>LOCAL</button>
-                    <button id="visitante" onClick={spawnPlayerVisiting}>VISITANTE</button> */}
                 </div>
             </div>
         </div>

@@ -1,13 +1,12 @@
-svg {
-    margin-left: 10px;
-    margin-top: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 90%;
-    touch-action: none;
-}
-
-#leftGoal {
-    rx: 8px 0 0 8px;
+/* Antes era "svg { ... }" y afectaba también a los iconos de la barra.
+   Ahora solo afecta a la pista. */
+.tacticalBoard {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 1600px;
+    touch-action: none;          /* evita que arrastrar mueva/haga zoom en la página */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }

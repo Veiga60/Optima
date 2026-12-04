@@ -1,61 +1,112 @@
+/* Layout: pista (ocupa todo el espacio libre) + barra de herramientas */
 #mainDiv {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    top: 0;
-    left: 0;
+    position: fixed;
+    inset: 0;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    box-sizing: border-box;
+    overflow: hidden;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 #tacticalBoardMainDiv {
-    position: absolute;
-    top: 0;
+    flex: 1 1 auto;
+    min-height: 0;               /* imprescindible para que el svg pueda encogerse */
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    height: 92%;
+    padding: clamp(6px, 2vmin, 24px);
+    box-sizing: border-box;
 }
 
 #toolBarDiv {
-    position: absolute;
-    bottom: 0;
-    width: 100%;
-    height: 8%;
+    flex: 0 0 auto;
     display: flex;
-    align-items: center;
     justify-content: center;
+    padding: 0 clamp(8px, 2vw, 16px) clamp(6px, 1.5vh, 14px);
 }
 
 #toolbar {
-    position: absolute;
-    width: 80%;
-    height: 100%;
-    background-color: rgb(80, 80, 80);
-    border-radius: 20px 20px 0px 0px;
     display: flex;
     flex-direction: row;
-    align-items: center;
-    justify-content: center;
-}
-
-#local {
-    width: 100px;
-    margin-right: 10px;
+    gap: clamp(6px, 1.5vw, 12px);
+    width: min(100%, 520px);
+    padding: clamp(6px, 1vw, 10px);
+    box-sizing: border-box;
+    background-color: rgb(80, 80, 80);
+    border-radius: 20px;
 }
 
 .toolDiv {
-    width: 25%;
-    height: 100%;
-    border: 2px solid white;
+    flex: 1 1 0;
+    min-width: 44px;
+    height: clamp(48px, 8vh, 72px);
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 0;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 14px;
+    background: transparent;
+    color: #ffffff;
+    font-size: clamp(24px, 4.5vh, 38px);   /* el icono usa size="1em" */
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.toolDiv.active {
+    background: #49acfc;
+    border-color: #49acfc;
+    color: #0b1d2e;
+}
+
+.toolDiv:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
 }
 
 .toolIcon {
     padding: 0;
     margin: 0;
+    pointer-events: none;
+}
+
+/* Móvil en horizontal: poca altura => barra vertical a la derecha */
+@media (orientation: landscape) and (max-height: 520px) {
+    #mainDiv {
+        flex-direction: row;
+    }
+
+    #toolBarDiv {
+        padding: 8px 8px 8px 0;
+        align-items: center;
+    }
+
+    #toolbar {
+        flex-direction: column;
+        width: auto;
+        height: 100%;
+        max-height: 340px;
+    }
+
+    .toolDiv {
+        flex: 1 1 0;
+        width: 56px;
+        height: auto;
+        min-height: 44px;
+        font-size: 28px;
+    }
+}
+
+/* Pantallas muy grandes: la barra crece un poco */
+@media (min-width: 1400px) and (min-height: 800px) {
+    #toolbar {
+        width: 600px;
+    }
 }

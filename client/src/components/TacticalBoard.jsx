@@ -1,6 +1,8 @@
 import '../style/TacticalBoard.css'
 
-export default function TacticalBoard({ svgRef, players, handleMouseDown, handleBoardPointerDown, handleMouseMove, handleMouseUp, arrows, currentArrow }) {
+export default function TacticalBoard({ svgRef, players, handleMouseDown, handleBoardPointerDown, handleMouseMove, handleMouseUp, arrows, currentArrow, uiScale = 1 }) {
+
+    const s = uiScale;
 
     const pointsToPath = (points) => {
         if (!points || points.length === 0) return '';
@@ -22,9 +24,13 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
         <>
             <svg
                 ref={svgRef}
-                viewBox="0 0 1000 500"
+                className="tacticalBoard"
+                viewBox="0 0 984 484"
+                preserveAspectRatio="xMidYMid meet"
                 onPointerMove={handleMouseMove}
                 onPointerUp={handleMouseUp}
+                onPointerCancel={handleMouseUp}
+                onPointerLeave={handleMouseUp}
                 onPointerDown={handleBoardPointerDown}
             >
                 <defs>
@@ -167,18 +173,18 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                     fill="#fc4949"
                 />
                 {arrows.map(arrow => (
-                    (arrow?.type === 'pass') ? (
+                    arrow.type === 'pass' ? (
                         <line
-                            key={arrow?.id}
-                            x1={arrow?.x1}
-                            y1={arrow?.y1}
-                            x2={arrow?.x2}
-                            y2={arrow?.y2}
+                            key={arrow.id}
+                            x1={arrow.x1}
+                            y1={arrow.y1}
+                            x2={arrow.x2}
+                            y2={arrow.y2}
                             stroke="#1e293b"
-                            strokeWidth={3}
-                            strokeDasharray={arrow?.type === 'skate' ? 'none' : '8,6'}
+                            strokeWidth={3 * s}
+                            strokeDasharray={`${8 * s},${6 * s}`}
                             markerEnd="url(#arrowhead)"
-                            onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(arrow.id) }}
+                            onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(arrow.id, e) }}
                         />
                     ) : (
                         <path
@@ -186,40 +192,39 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                             d={pointsToPath(arrow.points)}
                             fill="none"
                             stroke="#1e293b"
-                            strokeWidth={3}
+                            strokeWidth={3 * s}
                             strokeLinecap="round"
                             strokeLinejoin="round"
-                            strokeDasharray="none"
                             markerEnd="url(#arrowhead)"
+                            onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(arrow.id, e) }}
                         />
                     )
                 ))}
 
-                {currentArrow && currentArrow.type === 'pass' ? (
+                {currentArrow && (currentArrow.type === 'pass' ? (
                     <line
-                        x1={currentArrow?.x1}
-                        y1={currentArrow?.y1}
-                        x2={currentArrow?.x2}
-                        y2={currentArrow?.y2}
+                        x1={currentArrow.x1}
+                        y1={currentArrow.y1}
+                        x2={currentArrow.x2}
+                        y2={currentArrow.y2}
                         stroke="#1e293b"
-                        strokeWidth={3}
-                        strokeDasharray={currentArrow?.type === 'skate' ? 'none' : '8,6'}
+                        strokeWidth={3 * s}
+                        strokeDasharray={`${8 * s},${6 * s}`}
                         markerEnd="url(#arrowhead)"
                         opacity={0.6}
                     />
                 ) : (
                     <path
-                        key={currentArrow?.id}
-                        d={pointsToPath(currentArrow?.points)}
+                        d={pointsToPath(currentArrow.points)}
                         fill="none"
                         stroke="#1e293b"
-                        strokeWidth={3}
+                        strokeWidth={3 * s}
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        strokeDasharray="none"
                         markerEnd="url(#arrowhead)"
                     />
-                )}
+                ))}
+
                 {players && players.map(player => (
                     <g
                         key={player.id}
@@ -227,12 +232,12 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                         onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(player.id, e); }}
                         style={{ cursor: 'grab' }}
                     >
-                        <circle r={18} fill={player.color} stroke="#ffffff" strokeWidth={2} />
+                        <circle r={18 * s} fill={player.color} stroke="#ffffff" strokeWidth={2 * s} />
                         <text
                             textAnchor="middle"
-                            dy="6"
+                            dy={6 * s}
                             fill={player.textColor}
-                            fontSize="14"
+                            fontSize={14 * s}
                             fontWeight="bold"
                             style={{ userSelect: 'none', pointerEvents: 'none' }}
                         >
