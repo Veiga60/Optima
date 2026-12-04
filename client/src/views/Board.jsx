@@ -3,6 +3,8 @@ import TacticalBoard from "../components/TacticalBoard";
 import { IoHandRightSharp } from "react-icons/io5";
 import { IoTrash } from "react-icons/io5";
 import { FaPencil } from "react-icons/fa6";
+import { FiPlusCircle } from "react-icons/fi";
+
 import '../style/Board.css'
 
 export default function Board() {
@@ -18,6 +20,9 @@ export default function Board() {
     const [activeTool, setActiveTool] = useState('move');
 
     const tools = [
+        {
+            id: 'add', icon: FiPlusCircle
+        },
         {
             id: 'move', icon: IoHandRightSharp
         },
@@ -52,14 +57,20 @@ export default function Board() {
     }
 
     const handleBoardPointerDown = (e) => {
+        const coords = getSVGCoords(e);
         if (activeTool === 'delete') {
             setIsErasing(true);
             return;
+        } else if (activeTool == 'add') {
+            if (coords.x < 500) {
+                spawnPlayerLocal(coords);
+            } else {
+                spawnPlayerVisiting(coords);
+            }
         }
 
         if (activeTool !== 'draw') return;
 
-        const coords = getSVGCoords(e);
         setCurrentArrow({
             id: Date.now(),
             type: 'pass',
@@ -105,16 +116,16 @@ export default function Board() {
         }
     };
 
-    const spawnPlayerLocal = () => {
+    const spawnPlayerLocal = (coords) => {
         let maxId = 0;
         players.map(player => { if (player.id > maxId) maxId = player.id });
-        setPlayers(prev => prev.concat({ id: maxId + 1, number: '60', color: '#000000', textColor: '#ffffff', x: 500, y: 275 }))
+        setPlayers(prev => prev.concat({ id: maxId + 1, number: '60', color: '#000000', textColor: '#ffffff', x: coords.x, y: coords.y }))
     }
 
-    const spawnPlayerVisiting = () => {
+    const spawnPlayerVisiting = (coords) => {
         let maxId = 0;
         players.map(player => { if (player.id > maxId) maxId = player.id });
-        setPlayers(prev => prev.concat({ id: maxId + 1, number: '60', color: '#dc2626', textColor: '#ffffff', x: 500, y: 275 }))
+        setPlayers(prev => prev.concat({ id: maxId + 1, number: '60', color: '#dc2626', textColor: '#ffffff', x: coords.x, y: coords.y }))
     }
 
     const distanceToSegment = (px, py, x1, y1, x2, y2) => {
@@ -158,8 +169,8 @@ export default function Board() {
                             )
                         })
                     }
-                    <button id="local" onClick={spawnPlayerLocal}>LOCAL</button>
-                    <button id="visitante" onClick={spawnPlayerVisiting}>VISITANTE</button>
+                    {/* <button id="local" onClick={spawnPlayerLocal}>LOCAL</button>
+                    <button id="visitante" onClick={spawnPlayerVisiting}>VISITANTE</button> */}
                 </div>
             </div>
         </div>
