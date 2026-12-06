@@ -71,7 +71,6 @@
     justify-content: center;
     align-items: center;
     gap: 10px;
-    height: 80px;
 }
 
 .startMatchButton {
@@ -266,6 +265,10 @@
     color: black;
 }
 
+.boardIcon {
+    padding: 2px;
+}
+
 @media(max-width: 500px) and (orientation: portrait) {
 
     #finishMatchButtonDiv {
@@ -343,7 +346,8 @@
     }
 
     .teamIcon,
-    .eventsIcon {
+    .eventsIcon,
+    .boardIcon {
         width: 50px;
         height: 50px;
     }
@@ -450,7 +454,8 @@
     }
 
     .teamIcon,
-    .eventsIcon {
+    .eventsIcon,
+    .boardIcon {
         width: 24px;
         height: 24px;
     }
@@ -543,7 +548,8 @@
     }
 
     .teamIcon,
-    .eventsIcon {
+    .eventsIcon,
+    .boardIcon {
         width: 30px;
         height: 30px;
     }
@@ -640,7 +646,8 @@
     }
 
     .teamIcon,
-    .eventsIcon {
+    .eventsIcon,
+    .boardIcon {
         width: 30px;
         height: 30px;
     }
@@ -737,7 +744,8 @@
     }
 
     .teamIcon,
-    .eventsIcon {
+    .eventsIcon,
+    .boardIcon {
         width: 30px;
         height: 30px;
     }
@@ -848,7 +856,8 @@
     }
 
     .teamIcon,
-    .eventsIcon {
+    .eventsIcon,
+    .boardIcon {
         width: 40px;
         height: 40px;
     }
@@ -959,7 +968,8 @@
     }
 
     .teamIcon,
-    .eventsIcon {
+    .eventsIcon,
+    .boardIcon {
         width: 40px;
         height: 40px;
     }
@@ -1066,7 +1076,8 @@
     }
 
     .teamIcon,
-    .eventsIcon {
+    .eventsIcon,
+    .boardIcon {
         width: 40px;
         height: 40px;
     }
@@ -1169,7 +1180,8 @@
     }
 
     .teamIcon,
-    .eventsIcon {
+    .eventsIcon,
+    .boardIcon {
         width: 25px;
         height: 25px;
     }
@@ -1272,7 +1284,8 @@
     }
 
     .teamIcon,
-    .eventsIcon {
+    .eventsIcon,
+    .boardIcon {
         width: 25px;
         height: 25px;
     }
@@ -1379,7 +1392,8 @@
     }
 
     .teamIcon,
-    .eventsIcon {
+    .eventsIcon,
+    .boardIcon {
         width: 25px;
         height: 25px;
     }

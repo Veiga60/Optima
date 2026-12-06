@@ -229,20 +229,35 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                     <g
                         key={player.id}
                         transform={`translate(${player.x}, ${player.y})`}
-                        onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(player.id, e); }}
+                        onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(player.id) }}
                         style={{ cursor: 'grab' }}
                     >
-                        <circle r={18 * s} fill={player.color} stroke="#ffffff" strokeWidth={2 * s} />
-                        <text
-                            textAnchor="middle"
-                            dy={6 * s}
-                            fill={player.textColor}
-                            fontSize={14 * s}
-                            fontWeight="bold"
-                            style={{ userSelect: 'none', pointerEvents: 'none' }}
-                        >
-                            {player.number}
-                        </text>
+                        {player?.logo ? (
+                            <>
+                                <circle
+                                    r={18}
+                                    fill={player.color}
+                                    stroke="#ffffff"
+                                    strokeWidth={2}
+                                />
+                                <image
+                                    href={`/logos/${player.logo}`}
+                                    x={-15}
+                                    y={-15}
+                                    width={30}
+                                    height={30}
+                                    preserveAspectRatio="xMidYMid meet"
+                                    style={{ pointerEvents: 'none', userSelect: 'none' }}
+                                />
+                            </>
+                        ) : (
+                            <circle
+                                r={18}
+                                fill={player.color}
+                                stroke="#ffffff"
+                                strokeWidth={2}
+                            />
+                        )}
                     </g>
                 ))}
             </svg>

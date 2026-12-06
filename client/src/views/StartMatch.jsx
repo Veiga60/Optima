@@ -10,6 +10,7 @@ import TimeoutEvent from '../components/TimeoutEvent.jsx'
 import FinishMatchErrorModal from '../components/FinishMatchErrorModal.jsx'
 import { RiTeamFill } from "react-icons/ri";
 import { PiHockeyFill } from "react-icons/pi";
+import { FaClipboard } from "react-icons/fa";
 import SERVER_URL from '../config.js'
 
 export default function StartMatch() {
@@ -373,6 +374,7 @@ export default function StartMatch() {
                         <div id='startMatchButtonsDiv'>
                             <button className='startMatchButton' onClick={() => navigate(`/matches/${matchId}/start_match/team`, { state: { matchPeriod: matchPeriod, matchEvents: matchEvents, selectedClubTeamId: location?.state?.selectedClubTeamId } })}><RiTeamFill className='teamIcon' size={25} /><span>ESTADISTICAS EQUIPO</span></button>
                             <button className='startMatchButton' onClick={() => navigate(`/matches/${matchId}/incidences`, { state: { match: match, matchPeriod: matchPeriod, matchEvents: matchEvents, selectedClubTeamId: location?.state?.selectedClubTeamId } })}><PiHockeyFill className='eventsIcon' size={25} /><span>INCIDENCIAS</span></button>
+                            <button className='startMatchButton' onClick={() => navigate(`/board`, { state: { match: match } })}><FaClipboard className='boardIcon' size={25} /><span>PIZARRA DIGITAL</span></button>
                         </div>
                     </div>
                     <div id='matchEventsContainer'>

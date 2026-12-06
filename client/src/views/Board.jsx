@@ -6,6 +6,7 @@ import { FaPencil } from "react-icons/fa6";
 import { FiPlusCircle } from "react-icons/fi";
 
 import '../style/Board.css'
+import { useLocation } from "react-router-dom";
 
 const tools = [
     { id: 'add', icon: FiPlusCircle, label: 'Añadir jugador' },
@@ -16,12 +17,14 @@ const tools = [
 
 export default function Board() {
 
+    const location = useLocation();
+
     const [players, setPlayers] = useState([]);
     const [arrows, setArrows] = useState([]);
     const [currentArrow, setCurrentArrow] = useState();
     const [draggingId, setDraggingId] = useState(null);
     const [isErasing, setIsErasing] = useState(false);
-    const [activeTool, setActiveTool] = useState('move');
+    const [activeTool, setActiveTool] = useState('add');
 
     // Factor por el que se agrandan jugadores y trazos cuando la pista se ve pequeña
     const [uiScale, setUiScale] = useState(1);
@@ -30,6 +33,7 @@ export default function Board() {
 
     // Recalcula uiScale cada vez que cambia el tamaño real de la pista en pantalla
     useEffect(() => {
+        console.log(location?.state?.match);
         const svg = svgRef.current;
         if (!svg) return;
 
@@ -138,15 +142,15 @@ export default function Board() {
         }
     };
 
-    const spawnPlayer = (coords, color) => {
+    const spawnPlayer = (coords, color, logo) => {
         setPlayers(prev => {
             const maxId = prev.reduce((m, p) => Math.max(m, p.id), 0);
-            return prev.concat({ id: maxId + 1, number: maxId + 1, color, textColor: '#ffffff', x: coords.x, y: coords.y });
+            return prev.concat({ id: maxId + 1, logo: logo, color, textColor: '#ffffff', x: coords.x, y: coords.y });
         });
     }
 
-    const spawnPlayerLocal = (coords) => spawnPlayer(coords, '#000000');
-    const spawnPlayerVisiting = (coords) => spawnPlayer(coords, '#dc2626');
+    const spawnPlayerLocal = (coords) => spawnPlayer(coords, location?.state?.match ? ('#ffffff') : ('#000000'), location?.state?.match?.localTeam.logo);
+    const spawnPlayerVisiting = (coords) => spawnPlayer(coords, location?.state?.match ? ('#ffffff') : ('#ee4848ff'), location?.state?.match?.visitingTeam.logo);
 
     const distanceToSegment = (px, py, x1, y1, x2, y2) => {
         const dx = x2 - x1;
