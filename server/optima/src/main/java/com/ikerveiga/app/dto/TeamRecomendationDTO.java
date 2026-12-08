@@ -1,11 +1,15 @@
 package com.ikerveiga.app.dto;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class TeamRecomendationDTO {
 
     private long id;
     private String area;
     private String description;
     private MatchDTO match;
+    private List<RecommendedExerciseDTO> exercises = new ArrayList<>();
 
     public TeamRecomendationDTO() {
 
@@ -50,5 +54,13 @@ public class TeamRecomendationDTO {
 
     public void setMatch(MatchDTO match) {
         this.match = match;
+    }
+
+    public List<RecommendedExerciseDTO> getExercises() {
+        return this.exercises;
+    }
+
+    public void setExercises(List<RecommendedExerciseDTO> exercises) {
+        this.exercises = exercises;
     }
 }

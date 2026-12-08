@@ -24,7 +24,7 @@ export default function Board() {
     const [currentArrow, setCurrentArrow] = useState();
     const [draggingId, setDraggingId] = useState(null);
     const [isErasing, setIsErasing] = useState(false);
-    const [activeTool, setActiveTool] = useState('add');
+    const [activeTool, setActiveTool] = useState('move');
 
     // Factor por el que se agrandan jugadores y trazos cuando la pista se ve pequeña
     const [uiScale, setUiScale] = useState(1);

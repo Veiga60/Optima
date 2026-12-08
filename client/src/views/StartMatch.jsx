@@ -18,6 +18,31 @@ export default function StartMatch() {
     const { matchId } = useParams();
     const location = useLocation();
 
+    const exampleExerciseJson = {
+        title: "Salida 2v1 tras presión",
+        description: "D1 pasa a F1 en banda y F1 ataca portería.",
+        players: [
+            { id: "F1", label: "F1", color: "#000000", x: 300, y: 150 },
+            { id: "D1", label: "D1", color: "#000000", x: 180, y: 250 },
+        ],
+        cones: [
+            { x: 450, y: 200 }
+        ],
+        arrows: [
+            { type: "pass", x1: 180, y1: 250, x2: 300, y2: 150 },
+            {
+                type: "skate",
+                points: [
+                    { x: 300, y: 150 },
+                    { x: 750, y: 220 }
+                ]
+            }
+        ],
+        pucks: [
+            { x: 200, y: 250 }
+        ]
+    }
+
     const [useAIModal, setUseAIModal] = useState(false);
 
     const [matchEvents, setMatchEvents] = useState([]);
@@ -214,7 +239,7 @@ export default function StartMatch() {
             await axios.put(`${SERVER_URL}/goaliesStats/clubTeams/${location.state.selectedClubTeamId}/all/update`, goaliesMatchStats, { withCredentials: true });
             await axios.put(`${SERVER_URL}/teamStats/clubTeams/${location.state.selectedClubTeamId}/update`, teamMatchStats, { withCredentials: true });
             await axios.put(`${SERVER_URL}/matches/${matchId}/update`, {}, { params: { localTeamGoals: Number(localTeamGoals), visitingTeamGoals: Number(visitingTeamGoals), bonusPoint: Number(bonusPointTeam?.id) || null }, withCredentials: true })
-            navigate('/home');
+            // navigate('/home');
         } catch (error) {
             console.log('Could not finish match: ', error);
         }
@@ -286,7 +311,33 @@ export default function StartMatch() {
             'En la parte de jugadores, las claves seran el id de cada jugador, y el valor un objeto con clave el area a entrenar y valor la descripcion. Los porteros igual que los jugadores.' +
             `Estadísticas del equipo ${JSON.stringify(stats.teamMatchStats)}.` +
             `Lista de estadísticas de jugadores ${JSON.stringify(playersStatsToPrompt)}.` +
-            `Lista de estadísticas de porteros ${JSON.stringify(goaliesStatsToPrompt)}.`
+            `Lista de estadísticas de porteros ${JSON.stringify(goaliesStatsToPrompt)}.` +
+            `Ademas de esto, quiero que me devuelvas con cada recomendacion una lista con jsons que seran ejercicios para trabajar ese area que has recomendado. El formato de cada uno de esos json sera el siguiente: ` +
+            `{
+        title: "Salida 2v1 tras presión",
+        description: "D1 pasa a F1 en banda y F1 ataca portería.",
+        players: [
+            { id: "F1", label: "F1", color: "#000000", x: 300, y: 150 },
+            { id: "D1", label: "D1", color: "#000000", x: 180, y: 250 },
+        ],
+        cones: [
+            { x: 450, y: 200 }
+        ],
+        arrows: [
+            { type: "pass", x1: 180, y1: 250, x2: 300, y2: 150 },
+            {
+                type: "skate",
+                points: [
+                    { x: 300, y: 150 },
+                    { x: 750, y: 220 }
+                ]
+            }
+        ],
+        pucks: [
+            { x: 200, y: 250 }
+        ]
+    }.`
+            + ` Este JSON es solo un ejemplo del formato que quiero que me des, pero es muy importante que incluyas la informacion con los jugadores, flechas, conos y discos de cada ejercicio para poder dibujarlo, y que respetes la nomenclatura y estructura de ese JSON de ejemplo que te he pasado como ejemplo para los ejercicios`
         setPrompt(aiPrompt);
     }
 

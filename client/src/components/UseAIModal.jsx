@@ -6,13 +6,16 @@ export default function UseAIModal({ onClose, onMatchFinished, prompt, matchId }
 
     const getRecomendations = async () => {
         try {
-            const response = await axios.post(`${SERVER_URL}/ai/recomendations`, { prompt: prompt }, { withCredentials: true });
+            const response = await axios.post(`${SERVER_URL}/ai/recomendations`, { prompt: prompt }, { withCredentials: true, headers: { 'Content-Type': 'text/plain' } });
+            console.log('Hola ' + response.data);
+            console.log('Respuesta:', response.status, response.data);
             const objectResponse = JSON.parse(String(response.data).replace('```json', '').replace('```', ''));
+            console.log(objectResponse);
 
-            const teamRecomendations = objectResponse.equipo;
-            const playerRecomendations = Object.assign(objectResponse.jugadores, objectResponse.porteros);
+            // const teamRecomendations = objectResponse.equipo;
+            // const playerRecomendations = Object.assign(objectResponse.jugadores, objectResponse.porteros);
 
-            return { teamRecomendations, playerRecomendations };
+            // return { teamRecomendations, playerRecomendations };
         } catch (error) {
             console.log('Error generating recomendations: ', error);
         }
@@ -61,7 +64,7 @@ export default function UseAIModal({ onClose, onMatchFinished, prompt, matchId }
         if (recomendations) {
             await saveRecomendations(recomendations.teamRecomendations, recomendations.playerRecomendations);
         }
-        onClose();
+        // onClose();
     }
 
     return (

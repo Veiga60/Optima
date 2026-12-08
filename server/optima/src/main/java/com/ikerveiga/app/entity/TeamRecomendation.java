@@ -1,5 +1,9 @@
 package com.ikerveiga.app.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.ikerveiga.app.dto.RecommendedExerciseDTO;
 import com.ikerveiga.app.dto.TeamRecomendationDTO;
 
 import jakarta.persistence.CascadeType;
@@ -10,6 +14,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -31,6 +36,10 @@ public class TeamRecomendation {
     @JoinColumn(name = "match_id", referencedColumnName = "match_id")
     private Match match;
 
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "team_recomendation_id")
+    private List<RecommendedExercise> exercises = new ArrayList<>();
+
     public TeamRecomendation() {
 
     }
@@ -46,6 +55,14 @@ public class TeamRecomendation {
         this.area = area;
         this.description = description;
         this.match = match;
+    }
+
+    public List<RecommendedExercise> getExercises() {
+        return this.exercises;
+    }
+
+    public void setExercises(List<RecommendedExercise> exercises) {
+        this.exercises = exercises;
     }
 
     public long getId() {
@@ -79,6 +96,14 @@ public class TeamRecomendation {
     public TeamRecomendationDTO toDTO() {
         TeamRecomendationDTO teamRecomendationDTO = new TeamRecomendationDTO(this.id, this.area, this.description,
                 this.match.toDTOwithoutCalls());
+
+        if (this.exercises != null) {
+            List<RecommendedExerciseDTO> exercisesDTO = new ArrayList<>();
+            for (RecommendedExercise exercise : this.exercises) {
+                exercisesDTO.add(exercise.toDTO());
+            }
+            teamRecomendationDTO.setExercises(exercisesDTO);
+        }
 
         return teamRecomendationDTO;
     }
