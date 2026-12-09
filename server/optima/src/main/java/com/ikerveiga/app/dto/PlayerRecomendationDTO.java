@@ -16,19 +16,23 @@ public class PlayerRecomendationDTO {
 
     }
 
-    public PlayerRecomendationDTO(long id, String area, String description, PlayerDTO player, MatchDTO match) {
+    public PlayerRecomendationDTO(long id, String area, String description, PlayerDTO player, MatchDTO match,
+            List<RecommendedExerciseDTO> exercises) {
         this.id = id;
         this.area = area;
         this.description = description;
         this.player = player;
         this.match = match;
+        this.exercises = exercises;
     }
 
-    public PlayerRecomendationDTO(String area, String description, PlayerDTO player, MatchDTO match) {
+    public PlayerRecomendationDTO(String area, String description, PlayerDTO player, MatchDTO match,
+            List<RecommendedExerciseDTO> exercises) {
         this.area = area;
         this.description = description;
         this.player = player;
         this.match = match;
+        this.exercises = exercises;
     }
 
     public long getId() {

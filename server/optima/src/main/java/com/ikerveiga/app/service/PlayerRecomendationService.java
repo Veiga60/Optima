@@ -1,5 +1,6 @@
 package com.ikerveiga.app.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import com.ikerveiga.app.dao.PlayerRepository;
 import com.ikerveiga.app.entity.Match;
 import com.ikerveiga.app.entity.Player;
 import com.ikerveiga.app.entity.PlayerRecomendation;
+import com.ikerveiga.app.entity.RecommendedExercise;
 
 @Service
 public class PlayerRecomendationService {
@@ -28,9 +30,15 @@ public class PlayerRecomendationService {
         this.playerDAO = playerDAO;
     }
 
-    public void createPlayerRecomendation(String area, String description, long playerId, long matchId) {
+    public void createPlayerRecomendation(String area, String description, long playerId, long matchId,
+            List<String> exercises) {
         Match match = matchDAO.findById(matchId);
         Player player = playerDAO.findById(playerId);
+        List<RecommendedExercise> recommendedExercises = new ArrayList<>();
+        for (String exerciseString : exercises) {
+            RecommendedExercise exercise = new RecommendedExercise(exerciseString);
+            recommendedExercises.add(exercise);
+        }
 
         if (match == null) {
             throw new RuntimeException("Match not found");
@@ -40,7 +48,8 @@ public class PlayerRecomendationService {
             throw new RuntimeException("Player not found");
         }
 
-        PlayerRecomendation playerRecomendation = new PlayerRecomendation(area, description, player, match);
+        PlayerRecomendation playerRecomendation = new PlayerRecomendation(area, description, player, match,
+                recommendedExercises);
 
         playerRecomendationDAO.save(playerRecomendation);
     }

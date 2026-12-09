@@ -239,7 +239,7 @@ export default function StartMatch() {
             await axios.put(`${SERVER_URL}/goaliesStats/clubTeams/${location.state.selectedClubTeamId}/all/update`, goaliesMatchStats, { withCredentials: true });
             await axios.put(`${SERVER_URL}/teamStats/clubTeams/${location.state.selectedClubTeamId}/update`, teamMatchStats, { withCredentials: true });
             await axios.put(`${SERVER_URL}/matches/${matchId}/update`, {}, { params: { localTeamGoals: Number(localTeamGoals), visitingTeamGoals: Number(visitingTeamGoals), bonusPoint: Number(bonusPointTeam?.id) || null }, withCredentials: true })
-            // navigate('/home');
+            navigate('/home');
         } catch (error) {
             console.log('Could not finish match: ', error);
         }

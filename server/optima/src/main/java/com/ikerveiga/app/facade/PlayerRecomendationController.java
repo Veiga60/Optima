@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ikerveiga.app.dto.PlayerRecomendationDTO;
+import com.ikerveiga.app.dto.RecommendedExerciseDTO;
 import com.ikerveiga.app.entity.PlayerRecomendation;
 import com.ikerveiga.app.service.PlayerRecomendationService;
 
@@ -29,9 +30,14 @@ public class PlayerRecomendationController {
     @PostMapping("/ai/recomendations/player")
     public ResponseEntity<Void> createTeamRecomendation(@RequestBody PlayerRecomendationDTO playerRecomendationDTO) {
         try {
+            List<String> recommendedExercisesString = new ArrayList<>();
+            for (RecommendedExerciseDTO exercise : playerRecomendationDTO.getExercises()) {
+                recommendedExercisesString.add(exercise.getJson());
+            }
+
             playerRecomendationService.createPlayerRecomendation(playerRecomendationDTO.getArea(),
                     playerRecomendationDTO.getDescription(), playerRecomendationDTO.getPlayer().getId(),
-                    playerRecomendationDTO.getMatch().getId());
+                    playerRecomendationDTO.getMatch().getId(), recommendedExercisesString);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (RuntimeException e) {
             if (e.getMessage().equals("Match not found")) {

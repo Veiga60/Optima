@@ -48,19 +48,23 @@ public class PlayerRecomendation {
 
     }
 
-    public PlayerRecomendation(long id, String area, String description, Player player, Match match) {
+    public PlayerRecomendation(long id, String area, String description, Player player, Match match,
+            List<RecommendedExercise> exercises) {
         this.id = id;
         this.area = area;
         this.description = description;
         this.player = player;
         this.match = match;
+        this.exercises = exercises;
     }
 
-    public PlayerRecomendation(String area, String description, Player player, Match match) {
+    public PlayerRecomendation(String area, String description, Player player, Match match,
+            List<RecommendedExercise> exercises) {
         this.area = area;
         this.description = description;
         this.player = player;
         this.match = match;
+        this.exercises = exercises;
     }
 
     public List<RecommendedExercise> getExercises() {
@@ -108,16 +112,15 @@ public class PlayerRecomendation {
     }
 
     public PlayerRecomendationDTO toDTO() {
-        PlayerRecomendationDTO playerRecomendationDTO = new PlayerRecomendationDTO(this.id, this.area, this.description,
-                this.player.toDTOWithoutStatsAndCalls(), this.match.toDTOwithoutCalls());
-
+        List<RecommendedExerciseDTO> exercisesDTO = new ArrayList<>();
         if (this.exercises != null) {
-            List<RecommendedExerciseDTO> exercisesDTO = new ArrayList<>();
             for (RecommendedExercise exercise : this.exercises) {
                 exercisesDTO.add(exercise.toDTO());
             }
-            playerRecomendationDTO.setExercises(exercisesDTO);
         }
+
+        PlayerRecomendationDTO playerRecomendationDTO = new PlayerRecomendationDTO(this.id, this.area, this.description,
+                this.player.toDTOWithoutStatsAndCalls(), this.match.toDTOwithoutCalls(), exercisesDTO);
 
         return playerRecomendationDTO;
     }

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ikerveiga.app.dto.RecommendedExerciseDTO;
 import com.ikerveiga.app.dto.TeamRecomendationDTO;
 import com.ikerveiga.app.entity.TeamRecomendation;
 import com.ikerveiga.app.service.TeamRecomendationService;
@@ -29,8 +30,14 @@ public class TeamRecomendationController {
     @PostMapping("/ai/recomendations/team")
     public ResponseEntity<Void> createTeamRecomendation(@RequestBody TeamRecomendationDTO teamRecomendationDTO) {
         try {
+            List<String> recommendedExercisesString = new ArrayList<>();
+            for (RecommendedExerciseDTO exercise : teamRecomendationDTO.getExercises()) {
+                recommendedExercisesString.add(exercise.getJson());
+            }
+
             teamRecomendationService.createTeamRecomendation(teamRecomendationDTO.getArea(),
-                    teamRecomendationDTO.getDescription(), teamRecomendationDTO.getMatch().getId());
+                    teamRecomendationDTO.getDescription(), teamRecomendationDTO.getMatch().getId(),
+                    recommendedExercisesString);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (RuntimeException e) {
             if (e.getMessage().equals("Match not found")) {

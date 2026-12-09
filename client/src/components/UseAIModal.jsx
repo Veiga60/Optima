@@ -66,7 +66,7 @@ export default function UseAIModal({ onClose, onMatchFinished, prompt, matchId }
         if (recomendations) {
             await saveRecomendations(recomendations.teamRecomendations, recomendations.playerRecomendations);
         }
-        // onClose();
+        onClose();
     }
 
     return (

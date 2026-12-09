@@ -44,17 +44,20 @@ public class TeamRecomendation {
 
     }
 
-    public TeamRecomendation(long id, String area, String description, Match match) {
+    public TeamRecomendation(long id, String area, String description, Match match,
+            List<RecommendedExercise> exercises) {
         this.id = id;
         this.area = area;
         this.description = description;
         this.match = match;
+        this.exercises = exercises;
     }
 
-    public TeamRecomendation(String area, String description, Match match) {
+    public TeamRecomendation(String area, String description, Match match, List<RecommendedExercise> exercises) {
         this.area = area;
         this.description = description;
         this.match = match;
+        this.exercises = exercises;
     }
 
     public List<RecommendedExercise> getExercises() {
