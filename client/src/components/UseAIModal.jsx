@@ -12,10 +12,10 @@ export default function UseAIModal({ onClose, onMatchFinished, prompt, matchId }
             const objectResponse = JSON.parse(String(response.data).replace('```json', '').replace('```', ''));
             console.log(objectResponse);
 
-            // const teamRecomendations = objectResponse.equipo;
-            // const playerRecomendations = Object.assign(objectResponse.jugadores, objectResponse.porteros);
+            const teamRecomendations = objectResponse.equipo;
+            const playerRecomendations = Object.assign(objectResponse.jugadores, objectResponse.porteros);
 
-            // return { teamRecomendations, playerRecomendations };
+            return { teamRecomendations, playerRecomendations };
         } catch (error) {
             console.log('Error generating recomendations: ', error);
         }
@@ -23,29 +23,31 @@ export default function UseAIModal({ onClose, onMatchFinished, prompt, matchId }
 
     const saveRecomendations = async (teamRecomendations, playerRecomendations) => {
         try {
-            for (const [teamRecomendationArea, teamRecomendationDesc] of Object.entries(teamRecomendations)) {
+            for (const [areaKey, teamRecomendationArea] of Object.entries(teamRecomendations)) {
                 const teamRecomendationToSave = {
-                    area: teamRecomendationArea,
-                    description: teamRecomendationDesc,
+                    area: areaKey,
+                    description: teamRecomendationArea.descripcion,
                     match: {
                         id: matchId
-                    }
+                    },
+                    exercises: teamRecomendationArea.ejercicios.map(e => JSON.stringify(e))
                 }
 
                 await axios.post(`${SERVER_URL}/ai/recomendations/team`, teamRecomendationToSave, { withCredentials: true });
             }
 
             for (const [playerId, playerRecomendation] of Object.entries(playerRecomendations)) {
-                for (const [playerRecomendationArea, playerRecomendationDesc] of Object.entries(playerRecomendation)) {
+                for (const [areaKey, playerRecomendationArea] of Object.entries(playerRecomendation)) {
                     const playerRecomendationToSave = {
-                        area: playerRecomendationArea,
-                        description: playerRecomendationDesc,
+                        area: areaKey,
+                        description: playerRecomendationArea.descripcion,
                         player: {
                             id: playerId
                         },
                         match: {
                             id: matchId
-                        }
+                        },
+                        exercises: playerRecomendationArea.ejercicios.map(e => JSON.stringify(e))
                     }
 
                     await axios.post(`${SERVER_URL}/ai/recomendations/player`, playerRecomendationToSave, { withCredentials: true });
