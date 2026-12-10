@@ -4,6 +4,7 @@ import ExerciseRink from "../components/ExerciseRink";
 import '../style/Exercises.css'
 import axios from "axios";
 import SERVER_URL from "../config";
+import { Tab, TabList, TabPanel, Tabs } from "react-tabs";
 
 export default function Excercises() {
 
@@ -17,7 +18,7 @@ export default function Excercises() {
 
     const getPlayerRecomendationExercises = async () => {
         try {
-            const response = await axios.get(`${SERVER_URL}/players_recomendations/${Number(recomendationId)}/exercises`, { withCredentials: true });
+            const response = await axios.get(`${SERVER_URL}/players_recomendations/${recomendationId}/exercises`, { withCredentials: true });
             setRecommendedExercises(response.data);
             console.log('Ejercicios: ', response.data);
         } catch (error) {
@@ -52,11 +53,26 @@ export default function Excercises() {
 
     return (
         <>
-
             <div id="exerciseMainDiv">
-                <ExerciseRink
-                    exercise={demoExercise}
-                />
+                <Tabs>
+                    <TabList>
+                        {
+                            recommendedExercises.map((exercise, index) => (
+                                <Tab>{`Ejercicio ${index + 1}`}</Tab>
+                            ))
+                        }
+                    </TabList>
+                    {
+                        recommendedExercises.map(exercise => (
+                            <TabPanel>
+                                <ExerciseRink
+                                    exercise={JSON.parse(exercise.json)}
+                                />
+                            </TabPanel>
+                        ))
+                    }
+                </Tabs>
+
             </div>
         </>
     )
