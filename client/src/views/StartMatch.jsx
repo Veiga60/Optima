@@ -337,7 +337,152 @@ export default function StartMatch() {
             { x: 200, y: 250 }
         ]
     }.`
-            + ` Este JSON es solo un ejemplo del formato que quiero que me des, pero es muy importante que incluyas la informacion con los jugadores, flechas, conos y discos de cada ejercicio para poder dibujarlo, y que respetes la nomenclatura y estructura de ese JSON de ejemplo que te he pasado como ejemplo para los ejercicios`
+            + ` Este JSON es solo un ejemplo del formato que quiero que me des, pero es muy importante que incluyas la informacion con los jugadores, flechas, conos y discos de cada ejercicio para poder dibujarlo, y que respetes la nomenclatura y estructura de ese JSON de ejemplo que te he pasado como ejemplo para los ejercicios. Puedes añadir los jugsadores que quieras a los ejercicios, pero ten en cuenta que no mas de 4 por equipo, ya se juega 4 vs 4.` +
+            `Tambien te dejo por aqui el svg de la pista de hockey para que tengas referencias a la hora de diseñar los ejercicios: <svg
+                className="tacticalBoard"
+                viewBox="0 0 984 484"
+                preserveAspectRatio="xMidYMid meet"
+            >
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#1e293b" />
+                    </marker>
+                </defs>
+                <rect
+                    /*Rectangulo pista*/
+                    x={2}
+                    y={2}
+                    rx={100}
+                    ry={100}
+                    strokeWidth={1}
+                    width={980}
+                    height={480}
+                    fill='#49acfc'
+                />
+                <rect
+                    /*Linea roja central*/
+                    x={490}
+                    y={2}
+                    fill='#fc4949'
+                    width={5}
+                    height={480}
+                />
+                <circle
+                    /*Circulo central*/
+                    cx={493}
+                    cy={250}
+                    r={90}
+                    fillOpacity={0}
+                    strokeWidth={2}
+                    stroke='#fc4949'
+                />
+                <circle
+                    /*Faceoff 1*/
+                    cx={225}
+                    cy={100}
+                    r={60}
+                    fillOpacity={0}
+                    strokeWidth={2}
+                    stroke='#fc4949'
+                />
+                <circle
+                    /*Punto Faceoff 1*/
+                    cx={225}
+                    cy={100}
+                    r={3}
+                    fill='#fc4949'
+                />
+                <circle
+                    /*Faceoff 2*/
+                    cx={225}
+                    cy={380}
+                    r={60}
+                    fillOpacity={0}
+                    strokeWidth={2}
+                    stroke='#fc4949'
+                />
+                <circle
+                    /*Punto Faceoff 2*/
+                    cx={225}
+                    cy={380}
+                    r={3}
+                    fill='#fc4949'
+                />
+                <circle
+                    /*Faceoff 3*/
+                    cx={750}
+                    cy={380}
+                    r={60}
+                    fillOpacity={0}
+                    strokeWidth={2}
+                    stroke='#fc4949'
+                />
+                <circle
+                    /*Punto Faceoff 3*/
+                    cx={750}
+                    cy={380}
+                    r={3}
+                    fill='#fc4949'
+                />
+                <circle
+                    /*Faceoff 4*/
+                    cx={750}
+                    cy={100}
+                    r={60}
+                    fillOpacity={0}
+                    strokeWidth={2}
+                    stroke='#fc4949'
+                />
+                <circle
+                    /*Punto Faceoff 4*/
+                    cx={750}
+                    cy={100}
+                    r={3}
+                    fill='#fc4949'
+                />
+                <rect
+                    /*Linea gol izquierda*/
+                    x={90}
+                    y={3}
+                    width={2}
+                    height={478}
+                    fill='#fc4949'
+                />
+                <rect
+                    /*Linea gol derecha*/
+                    x={891}
+                    y={3}
+                    width={2}
+                    height={478}
+                    fill='#fc4949'
+                />
+                <path
+                    /*Porteria izquierda*/
+                    d="M 91 225 L 75 225 Q 65 225 65 235 L 65 265 Q 65 275 75 275 L 91 275 Z"
+                    fill="#ffffff"
+                    fillOpacity={0.7}
+                    stroke="#fc4949"
+                    strokeWidth={2}
+                />
+                <path
+                    /*Area izquierda */
+                    d="M 92 215 A 35 35 0 0 1 92 285 Z"
+                    fill="#fc4949"
+                />
+                <path
+                    /*Porteria derecha*/
+                    d="M 892 225 L 906 225 Q 916 225 916 235 L 916 265 Q 916 275 906 275 L 892 275 Z"
+                    fill="#ffffff"
+                    fillOpacity={0.7}
+                    stroke="#fc4949"
+                    strokeWidth={2}
+                />
+                <path
+                    /*Area derecha*/
+                    d="M 891 215 A 35 35 0 0 0 891 285 Z"
+                    fill="#fc4949"
+                /> ` +
+            `No dibujes la porteria con conos, ya esta dibujada. Ademas ten en cuenta que las lineas discontinuas indican un pase, y las lineas continuas patinaje por parte de los jugadores. Es decir, una linea discontinua no puede empezar en un punto en el que no haya un jugador, y **normalmente** van de un jugador a otro. Los discos no los dibujes justo en el centro del jugador que lo lleva, dibujalo un poco fuera para que se vea bien.`
         setPrompt(aiPrompt);
     }
 

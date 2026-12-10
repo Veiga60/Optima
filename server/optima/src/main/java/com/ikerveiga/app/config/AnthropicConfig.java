@@ -12,7 +12,7 @@ public class AnthropicConfig {
     @Bean
     public AnthropicChatModel anthropicChatModel(AnthropicApi anthropicApi) {
         AnthropicChatOptions options = AnthropicChatOptions.builder()
-                .model("claude-sonnet-5")
+                .model("claude-sonnet-5-5")
                 .maxTokens(16000)
                 .build();
 

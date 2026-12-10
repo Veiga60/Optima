@@ -1,4 +1,4 @@
-import { useLocation, useParams } from "react-router-dom"
+import { useLocation, useNavigate, useParams } from "react-router-dom"
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs'
@@ -8,6 +8,7 @@ import '../style/RecomendationsTeam.css'
 import SERVER_URL from '../config.js'
 
 export default function RecomendationsTeam() {
+    const navigate = useNavigate();
     const { matchId } = useParams();
 
     const [teamRecomendations, setTeamRecomendations] = useState([]);
@@ -60,7 +61,7 @@ export default function RecomendationsTeam() {
                             {
                                 teamRecomendations?.map((teamRecomendation) => {
                                     return (
-                                        <div key={teamRecomendation.id} id="teamRecomendation">
+                                        <div key={teamRecomendation.id} id="teamRecomendation" onClick={() => navigate(`/recomendations/${teamRecomendation.id}/exercises`, { state: { type: 'team' } })}>
                                             <div id="teamRecomendationTitleDiv">
                                                 <p id="teamRecomendationTitleText">{`${teamRecomendation.area}`.replace('_', ' ').toUpperCase()}</p>
                                             </div>

@@ -71,7 +71,7 @@ export default function RecomendationsPlayer() {
                             {
                                 playerRecomendations?.map((playerRecomendation) => {
                                     return (
-                                        <div key={playerRecomendation.id} id="playerRecomendation" onClick={() => navigate(`/recomendations/${playerRecomendation.id}/exercises`)}>
+                                        <div key={playerRecomendation.id} id="playerRecomendation" onClick={() => navigate(`/recomendations/${playerRecomendation.id}/exercises`, { state: { type: 'player' } })}>
                                             <div id="playerRecomendationTitleDiv">
                                                 <p id="playerRecomendationTitleText">{`${playerRecomendation.area}`.replace('_', ' ').toUpperCase()}</p>
                                             </div>
