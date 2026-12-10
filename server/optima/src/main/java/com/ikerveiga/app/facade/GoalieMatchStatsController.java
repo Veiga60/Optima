@@ -89,6 +89,7 @@ public class GoalieMatchStatsController {
 
             return ResponseEntity.ok(goalieMatchStatsDTO);
         } catch (RuntimeException e) {
+            e.printStackTrace();
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
     }

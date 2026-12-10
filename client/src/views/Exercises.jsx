@@ -1,7 +1,29 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import ExerciseRink from "../components/ExerciseRink";
-import '../style/Exercise.css'
+import '../style/Exercises.css'
+import axios from "axios";
+import SERVER_URL from "../config";
 
-export default function Excercise() {
+export default function Excercises() {
+
+    const { recomendationId } = useParams();
+    const [recommendedExercises, setRecommendedExercises] = useState([]);
+
+    useEffect(() => {
+        console.log('Id: ', recomendationId);
+        getPlayerRecomendationExercises();
+    }, [])
+
+    const getPlayerRecomendationExercises = async () => {
+        try {
+            const response = await axios.get(`${SERVER_URL}/players_recomendations/${Number(recomendationId)}/exercises`, { withCredentials: true });
+            setRecommendedExercises(response.data);
+            console.log('Ejercicios: ', response.data);
+        } catch (error) {
+            console.log('Error fetching exercises from player recomendations: ', error)
+        }
+    }
 
     const demoExercise = {
         title: "Salida 2v1 tras presión",
@@ -30,6 +52,7 @@ export default function Excercise() {
 
     return (
         <>
+
             <div id="exerciseMainDiv">
                 <ExerciseRink
                     exercise={demoExercise}

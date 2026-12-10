@@ -7,6 +7,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -20,6 +22,14 @@ public class RecommendedExercise {
 
     @Column(name = "exercise_json", nullable = false, unique = false, columnDefinition = "TEXT")
     private String json;
+
+    @ManyToOne
+    @JoinColumn(name = "player_recomendation_id")
+    private PlayerRecomendation playerRecomendation;
+
+    @ManyToOne
+    @JoinColumn(name = "team_recomendation_id")
+    private TeamRecomendation teamRecomendation;
 
     public RecommendedExercise() {
 
@@ -44,6 +54,22 @@ public class RecommendedExercise {
 
     public void setJson(String json) {
         this.json = json;
+    }
+
+    public PlayerRecomendation getPlayerRecomendation() {
+        return this.playerRecomendation;
+    }
+
+    public void setPlayerRecomendation(PlayerRecomendation playerRecomendation) {
+        this.playerRecomendation = playerRecomendation;
+    }
+
+    public TeamRecomendation getTeamRecomendation() {
+        return this.teamRecomendation;
+    }
+
+    public void setTeamRecomendation(TeamRecomendation teamRecomendation) {
+        this.teamRecomendation = teamRecomendation;
     }
 
     public RecommendedExerciseDTO toDTO() {
