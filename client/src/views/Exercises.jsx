@@ -36,9 +36,9 @@ export default function Excercises() {
         try {
             const response = await axios.get(`${SERVER_URL}/team_recomendations/${recomendationId}/exercises`, { withCredentials: true });
             setRecommendedExercises(response.data);
-            console.log('Ejercicios: ', response.data);
+            console.log('Ejercicios equipo: ', response.data);
         } catch (error) {
-            console.log('Error fetching exercises from player recomendations: ', error)
+            console.log('Error fetching exercises from team recomendations: ', error)
         }
     }
 

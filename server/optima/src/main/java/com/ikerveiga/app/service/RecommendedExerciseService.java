@@ -49,7 +49,7 @@ public class RecommendedExerciseService {
         }
 
         List<RecommendedExercise> recommendedExercises = recommendedExerciseDao
-                .findByPlayerRecomendationId(teamRecomendation.getId());
+                .findByTeamRecomendationId(teamRecomendation.getId());
 
         return recommendedExercises;
     }
