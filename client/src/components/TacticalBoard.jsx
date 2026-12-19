@@ -1,10 +1,13 @@
 import '../style/TacticalBoard.css'
 
-export default function TacticalBoard({ svgRef, players, handleMouseDown, handleBoardPointerDown, handleMouseMove, handleMouseUp, arrows, currentArrow, uiScale = 1, activeTool = 'move', draggingId = null, isErasing = false }) {
+export default function TacticalBoard({ svgRef, players, handleMouseDown, handleBoardPointerDown, handleMouseMove, handleMouseUp, arrows, currentArrow, uiScale = 1, activeTool = 'move', draggingId = null, isErasing = false, viewBox, isZoomed = false, isPanning = false }) {
 
     const s = uiScale;
     const isDragging = draggingId !== null;
     const isDrawing = Boolean(currentArrow);
+    const viewBoxStr = viewBox
+        ? `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`
+        : '0 0 984 484';
 
     const boardClassName = [
         'tacticalBoard',
@@ -12,6 +15,8 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
         isDragging && 'is-dragging',
         isErasing && 'is-erasing',
         isDrawing && 'is-drawing',
+        isZoomed && 'is-zoomed',
+        isPanning && 'is-panning',
     ].filter(Boolean).join(' ');
 
     const pointsToPath = (points) => {
@@ -35,7 +40,7 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
             <svg
                 ref={svgRef}
                 className={boardClassName}
-                viewBox="0 0 984 484"
+                viewBox={viewBoxStr}
                 preserveAspectRatio="xMidYMid meet"
                 onPointerMove={handleMouseMove}
                 onPointerUp={handleMouseUp}

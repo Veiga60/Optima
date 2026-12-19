@@ -15,6 +15,18 @@ const tools = [
     { id: 'delete', icon: IoTrash, label: 'Borrar' }
 ];
 
+const BASE_VIEWBOX = { x: 0, y: 0, w: 984, h: 484 };
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 4;
+
+const clampViewBox = ({ x, y, w }) => {
+    const cw = Math.min(BASE_VIEWBOX.w, Math.max(BASE_VIEWBOX.w / MAX_ZOOM, w));
+    const ch = cw * (BASE_VIEWBOX.h / BASE_VIEWBOX.w);
+    const cx = Math.min(BASE_VIEWBOX.w - cw, Math.max(0, x));
+    const cy = Math.min(BASE_VIEWBOX.h - ch, Math.max(0, y));
+    return { x: cx, y: cy, w: cw, h: ch };
+};
+
 export default function Board() {
 
     const location = useLocation();
@@ -25,11 +37,17 @@ export default function Board() {
     const [draggingId, setDraggingId] = useState(null);
     const [isErasing, setIsErasing] = useState(false);
     const [activeTool, setActiveTool] = useState('move');
+    const [viewBox, setViewBox] = useState(BASE_VIEWBOX);
+    const [isPanning, setIsPanning] = useState(false);
 
     // Factor por el que se agrandan jugadores y trazos cuando la pista se ve pequeña
     const [uiScale, setUiScale] = useState(1);
 
     const svgRef = useRef(null);
+    const panStartRef = useRef(null);
+
+    const zoomPercent = Math.round((BASE_VIEWBOX.w / viewBox.w) * 100);
+    const isZoomed = viewBox.w < BASE_VIEWBOX.w - 0.5;
 
     // Recalcula uiScale cada vez que cambia el tamaño real de la pista en pantalla
     useEffect(() => {
@@ -65,6 +83,43 @@ export default function Board() {
         return pt.matrixTransform(svg.getScreenCTM().inverse());
     };
 
+    const zoomAt = (factor, focusPoint) => {
+        setViewBox(prev => {
+            const currentZoom = BASE_VIEWBOX.w / prev.w;
+            const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, currentZoom * factor));
+            const nextW = BASE_VIEWBOX.w / nextZoom;
+            const nextH = BASE_VIEWBOX.h / nextZoom;
+
+            const fx = focusPoint ? (focusPoint.x - prev.x) / prev.w : 0.5;
+            const fy = focusPoint ? (focusPoint.y - prev.y) / prev.h : 0.5;
+
+            return clampViewBox({
+                x: prev.x + (prev.w - nextW) * fx,
+                y: prev.y + (prev.h - nextH) * fy,
+                w: nextW,
+                h: nextH
+            });
+        });
+    };
+
+    const resetZoom = () => setViewBox(BASE_VIEWBOX);
+
+    // Zoom con la rueda del ratón centrado en el cursor
+    useEffect(() => {
+        const svg = svgRef.current;
+        if (!svg) return;
+
+        const onWheel = (e) => {
+            e.preventDefault();
+            const delta = Math.max(-120, Math.min(120, e.deltaY));
+            const factor = Math.exp(-delta * 0.0006);
+            zoomAt(factor, getSVGCoords(e));
+        };
+
+        svg.addEventListener('wheel', onWheel, { passive: false });
+        return () => svg.removeEventListener('wheel', onWheel);
+    }, []);
+
     const handleMouseDown = (id, e) => {
         if (activeTool === 'move') {
             setDraggingId(id);
@@ -82,6 +137,12 @@ export default function Board() {
     }
 
     const handleBoardPointerDown = (e) => {
+        if (e.button === 1 || (activeTool === 'move' && isZoomed)) {
+            panStartRef.current = { clientX: e.clientX, clientY: e.clientY, viewBox };
+            setIsPanning(true);
+            return;
+        }
+
         const coords = getSVGCoords(e);
         if (activeTool === 'delete') {
             setIsErasing(true);
@@ -108,6 +169,19 @@ export default function Board() {
     }
 
     const handleMouseMove = (e) => {
+        if (panStartRef.current) {
+            const ctm = svgRef.current?.getScreenCTM();
+            if (!ctm || !ctm.a || !ctm.d) return;
+            const dx = (e.clientX - panStartRef.current.clientX) / ctm.a;
+            const dy = (e.clientY - panStartRef.current.clientY) / ctm.d;
+            setViewBox(clampViewBox({
+                ...panStartRef.current.viewBox,
+                x: panStartRef.current.viewBox.x - dx,
+                y: panStartRef.current.viewBox.y - dy
+            }));
+            return;
+        }
+
         if (!draggingId && !currentArrow && !isErasing) return;
 
         const coords = getSVGCoords(e);
@@ -134,6 +208,10 @@ export default function Board() {
     }
 
     const handleMouseUp = () => {
+        if (panStartRef.current) {
+            panStartRef.current = null;
+            setIsPanning(false);
+        }
         setDraggingId(null);
         setIsErasing(false);
         if (currentArrow) {
@@ -196,7 +274,42 @@ export default function Board() {
                     activeTool={activeTool}
                     draggingId={draggingId}
                     isErasing={isErasing}
+                    viewBox={viewBox}
+                    isZoomed={isZoomed}
+                    isPanning={isPanning}
                 />
+                <div className="zoomControls" aria-label="Controles de zoom">
+                    <button
+                        type="button"
+                        className="zoomBtn"
+                        onClick={() => zoomAt(1 / 1.25)}
+                        disabled={zoomPercent <= 100}
+                        aria-label="Alejar"
+                        title="Alejar"
+                    >
+                        −
+                    </button>
+                    <button
+                        type="button"
+                        className="zoomBtn zoomLevel"
+                        onClick={resetZoom}
+                        disabled={!isZoomed}
+                        aria-label="Restablecer zoom"
+                        title="Restablecer zoom (100%)"
+                    >
+                        {zoomPercent}%
+                    </button>
+                    <button
+                        type="button"
+                        className="zoomBtn"
+                        onClick={() => zoomAt(1.25)}
+                        disabled={zoomPercent >= MAX_ZOOM * 100}
+                        aria-label="Acercar"
+                        title="Acercar"
+                    >
+                        +
+                    </button>
+                </div>
             </div>
             <div id="toolBarDiv">
                 <div id="toolbar" role="toolbar" aria-label="Herramientas">

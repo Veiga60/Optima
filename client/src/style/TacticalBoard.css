@@ -28,8 +28,13 @@
     cursor: grab;
 }
 
+.tacticalBoard.tool-move.is-zoomed {
+    cursor: grab;
+}
+
 .tacticalBoard.tool-move.is-dragging,
-.tacticalBoard.tool-move.is-dragging .boardPlayer {
+.tacticalBoard.tool-move.is-dragging .boardPlayer,
+.tacticalBoard.is-panning {
     cursor: grabbing;
 }
 
