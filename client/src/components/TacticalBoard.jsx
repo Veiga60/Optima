@@ -1,8 +1,18 @@
 import '../style/TacticalBoard.css'
 
-export default function TacticalBoard({ svgRef, players, handleMouseDown, handleBoardPointerDown, handleMouseMove, handleMouseUp, arrows, currentArrow, uiScale = 1 }) {
+export default function TacticalBoard({ svgRef, players, handleMouseDown, handleBoardPointerDown, handleMouseMove, handleMouseUp, arrows, currentArrow, uiScale = 1, activeTool = 'move', draggingId = null, isErasing = false }) {
 
     const s = uiScale;
+    const isDragging = draggingId !== null;
+    const isDrawing = Boolean(currentArrow);
+
+    const boardClassName = [
+        'tacticalBoard',
+        `tool-${activeTool}`,
+        isDragging && 'is-dragging',
+        isErasing && 'is-erasing',
+        isDrawing && 'is-drawing',
+    ].filter(Boolean).join(' ');
 
     const pointsToPath = (points) => {
         if (!points || points.length === 0) return '';
@@ -24,7 +34,7 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
         <>
             <svg
                 ref={svgRef}
-                className="tacticalBoard"
+                className={boardClassName}
                 viewBox="0 0 984 484"
                 preserveAspectRatio="xMidYMid meet"
                 onPointerMove={handleMouseMove}
@@ -228,9 +238,9 @@ export default function TacticalBoard({ svgRef, players, handleMouseDown, handle
                 {players && players.map(player => (
                     <g
                         key={player.id}
+                        className="boardPlayer"
                         transform={`translate(${player.x}, ${player.y})`}
-                        onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(player.id) }}
-                        style={{ cursor: 'grab' }}
+                        onPointerDown={(e) => { e.stopPropagation(); handleMouseDown(player.id, e) }}
                     >
                         {player?.logo ? (
                             <>

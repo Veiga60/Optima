@@ -10,3 +10,37 @@
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
 }
+
+/* Cursores según herramienta y estado activo en la vista Board */
+.tacticalBoard.tool-add {
+    cursor: url('/cursors/add.svg') 12 12, cell;
+}
+
+.tacticalBoard.tool-add .boardPlayer {
+    cursor: not-allowed;
+}
+
+.tacticalBoard.tool-move {
+    cursor: default;
+}
+
+.tacticalBoard.tool-move .boardPlayer {
+    cursor: grab;
+}
+
+.tacticalBoard.tool-move.is-dragging,
+.tacticalBoard.tool-move.is-dragging .boardPlayer {
+    cursor: grabbing;
+}
+
+.tacticalBoard.tool-draw {
+    cursor: url('/cursors/draw.svg') 2 22, crosshair;
+}
+
+.tacticalBoard.tool-delete {
+    cursor: url('/cursors/delete.svg') 12 12, not-allowed;
+}
+
+.tacticalBoard.tool-delete.is-erasing {
+    cursor: url('/cursors/delete-active.svg') 12 12, not-allowed;
+}

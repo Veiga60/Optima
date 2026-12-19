@@ -193,6 +193,9 @@ export default function Board() {
                     arrows={arrows}
                     currentArrow={currentArrow}
                     uiScale={uiScale}
+                    activeTool={activeTool}
+                    draggingId={draggingId}
+                    isErasing={isErasing}
                 />
             </div>
             <div id="toolBarDiv">
