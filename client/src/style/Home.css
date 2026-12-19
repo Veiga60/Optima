@@ -209,6 +209,13 @@
     align-items: stretch;
     gap: 14px;
     width: 100%;
+    overflow-y: auto;
+    max-height: 19rem;
+}
+
+#nextMatchAndButtonDiv::-webkit-scrollbar {
+    display: flex;
+    color: var(--club-secondary-color) transparent;
 }
 
 #notNextMatchDiv {

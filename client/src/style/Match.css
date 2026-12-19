@@ -7,13 +7,12 @@
     border-radius: 18px;
     display: flex;
     align-items: center;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.05);
     transition: all 0.25s ease;
     box-sizing: border-box;
 }
 
 #matchDiv:hover {
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.09);
     border-color: var(--club-primary-color);
 }
 
