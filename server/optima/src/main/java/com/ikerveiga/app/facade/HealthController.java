@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class HealthController {
 
     @GetMapping("/health")
-    private ResponseEntity<String> checkHealth() {
+    public ResponseEntity<String> checkHealth() {
         return ResponseEntity.ok("healthy");
     }
 }
